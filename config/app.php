@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Strefa, w której liczone są dni w kalendarzu aktywności (dane w bazie zostają w UTC).
+    'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'Europe/Warsaw'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

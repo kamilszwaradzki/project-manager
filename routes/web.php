@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
@@ -19,6 +20,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/activity', [ActivityController::class, 'index'])->name('activity.index');
     Route::post('/projects/import', [ProjectTransferController::class, 'import'])->name('projects.import');
     Route::get('/projects/{project}/export', [ProjectTransferController::class, 'export'])->name('projects.export');
     Route::post('/projects/{project}/tasks/import', [ProjectTransferController::class, 'importTasks'])->name('projects.tasks.import');

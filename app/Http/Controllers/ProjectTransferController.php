@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Activity;
 use App\Models\Project;
 use App\Models\Task;
 use Illuminate\Http\RedirectResponse;
@@ -70,9 +71,7 @@ class ProjectTransferController extends Controller
                 'user_id' => $request->user()->id,
             ]);
 
-            foreach ($tasks as $task) {
-                $project->tasks()->create($task);
-            }
+            $this->createTasks($project, $tasks);
 
             return $project;
         });
@@ -96,16 +95,28 @@ class ProjectTransferController extends Controller
             }
         }
 
-        DB::transaction(function () use ($project, $new) {
-            foreach ($new as $task) {
-                $project->tasks()->create($task);
-            }
-        });
+        DB::transaction(fn () => $this->createTasks($project, $new));
 
         return redirect()->route('projects.show', $project)
             ->with('status', 'tasks-imported')
             ->with('imported', count($new))
             ->with('skipped', count($tasks) - count($new));
+    }
+
+    /** Tworzy zadania bez pojedynczych wpisów w dzienniku – import to jedno zdarzenie. */
+    private function createTasks(Project $project, array $tasks): void
+    {
+        if (! $tasks) {
+            return;
+        }
+
+        Task::withoutEvents(function () use ($project, $tasks) {
+            foreach ($tasks as $task) {
+                $project->tasks()->create($task);
+            }
+        });
+
+        Activity::forProject($project, 'tasks.imported', ['count' => count($tasks)]);
     }
 
     /**
