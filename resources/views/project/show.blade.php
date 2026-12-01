@@ -15,12 +15,44 @@
         >Projekt został utworzony.</p>
         @endif
 
+        @if (in_array(session('status'), ['project-imported', 'tasks-imported'], true))
+        <p
+            x-data="{ show: true }"
+            x-show="show"
+            x-transition
+            x-init="setTimeout(() => show = false, 5000)"
+            class="mb-4 p-4 bg-green-100 text-md text-gray-600 dark:text-gray-400"
+        >Zaimportowano zadań: {{ session('imported') }}@if (session('skipped')), pominięto (już istnieją): {{ session('skipped') }}@endif.</p>
+        @endif
+
+        @error('file')
+            <p class="mb-4 p-4 bg-red-100 text-red-800 text-sm rounded-lg">Import nieudany: {{ $message }}</p>
+        @enderror
+
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
                 {{ $project->title }}
             </h2>
             <div class="flex space-x-2">
-                <a href="{{ route('projects.edit', $project) }}" 
+                <form action="{{ route('projects.tasks.import', $project) }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <label title="Dodaj zadania z pliku JSON (zadania o istniejących tytułach są pomijane)"
+                           class="cursor-pointer inline-flex items-center px-4 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium rounded-lg transition">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4" />
+                        </svg>
+                        Importuj zadania
+                        <input type="file" name="file" accept=".json,application/json" class="hidden" onchange="this.form.submit()">
+                    </label>
+                </form>
+                <a href="{{ route('projects.export', $project) }}"
+                   class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 text-sm font-medium rounded-lg transition">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 16V4m0 0l-4 4m4-4l4 4" />
+                    </svg>
+                    Eksportuj
+                </a>
+                <a href="{{ route('projects.edit', $project) }}"
                    class="inline-flex items-center px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium rounded-lg transition">
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
