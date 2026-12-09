@@ -2,30 +2,52 @@ import './bootstrap';
 
 import Alpine from 'alpinejs';
 import Sortable from 'sortablejs';
+import tagInput, { fold } from './tag-input';
 
 window.Alpine = Alpine;
+Alpine.data('tagInput', tagInput);
 
 Alpine.start();
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Filtrowanie kart na tablicy: tagi (przyciski) + tekst (pole "Szukaj na tablicy").
     const filterBar = document.getElementById('tag-filter-bar');
     const clearBtn = document.getElementById('tag-filter-clear');
+    const searchInput = document.getElementById('kanban-search');
+    const searchCount = document.getElementById('kanban-search-count');
+    const searchAll = document.getElementById('kanban-search-all');
+    const activeTags = new Set();
+
+    const applyFilter = () => {
+        const cards = document.querySelectorAll('.task-card');
+        const query = searchInput?.value.trim() ?? '';
+        const terms = fold(query).split(/\s+/).filter(Boolean);
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const cardTags = (card.dataset.tags || '').split(',').filter(Boolean);
+            const text = fold(card.dataset.search || '');
+            const visible = (activeTags.size === 0 || cardTags.some(t => activeTags.has(t)))
+                && terms.every(term => text.includes(term));
+            card.classList.toggle('hidden', !visible);
+            visibleCount += visible;
+        });
+
+        clearBtn?.classList.toggle('hidden', activeTags.size === 0);
+        if (searchCount) {
+            searchCount.textContent = terms.length || activeTags.size ? `Pasuje: ${visibleCount} z ${cards.length}` : '';
+        }
+        if (searchAll) {
+            const url = new URL(searchAll.dataset.base);
+            const q = [query, ...[...activeTags].map(t => '#' + (t.includes(' ') ? `"${t}"` : t))].join(' ').trim();
+            if (q) url.searchParams.set('q', q);
+            searchAll.href = url;
+        }
+    };
+
+    searchInput?.addEventListener('input', applyFilter);
 
     if (filterBar) {
-        const activeTags = new Set();
-
-        const applyFilter = () => {
-            const cards = document.querySelectorAll('.task-card');
-
-            cards.forEach(card => {
-                const cardTags = (card.dataset.tags || '').split(',').filter(Boolean);
-                const visible = activeTags.size === 0 || cardTags.some(t => activeTags.has(t));
-                card.classList.toggle('hidden', !visible);
-            });
-
-            clearBtn.classList.toggle('hidden', activeTags.size === 0);
-        };
-
         filterBar.querySelectorAll('.tag-filter-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const tag = btn.dataset.tag;

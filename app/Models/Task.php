@@ -54,6 +54,25 @@ class Task extends Model
             : [];
     }
 
+    /**
+     * Wszystkie użyte tagi z liczbą zadań, najpopularniejsze pierwsze (podpowiedzi w polu tagów).
+     *
+     * @return array<string, int>
+     */
+    public static function allTags(): array
+    {
+        $counts = [];
+        static::query()->whereNotNull('tags')->pluck('tags')->each(function (string $tags) use (&$counts) {
+            foreach (array_unique(array_filter(array_map('trim', explode(',', $tags)))) as $tag) {
+                $counts[$tag] = ($counts[$tag] ?? 0) + 1;
+            }
+        });
+
+        uksort($counts, fn ($a, $b) => [$counts[$b], mb_strtolower($a)] <=> [$counts[$a], mb_strtolower($b)]);
+
+        return $counts;
+    }
+
     public static function normalizeTags(?string $tags): ?string
     {
         if (! $tags) {

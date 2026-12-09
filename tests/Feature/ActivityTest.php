@@ -51,6 +51,7 @@ test('import is logged as a single event', function () {
 test('heatmap groups by local day and shows the selected day', function () {
     // 23:30 UTC 30 listopada = 00:30 1 grudnia w Warszawie
     Carbon::setTestNow('2026-12-01 12:00:00');
+    Activity::query()->delete(); // bez wpisu project.created z beforeEach (data zależna od dnia uruchomienia)
     Activity::create(['type' => 'task.created', 'task_title' => 'Nocne zadanie', 'project_id' => $this->project->id,
         'project_title' => 'Projekt A', 'created_at' => '2026-11-30 23:30:00']);
 
@@ -63,8 +64,7 @@ test('heatmap groups by local day and shows the selected day', function () {
 
     $weeks = $response->viewData('weeks');
     $cells = collect($weeks)->flatten(1)->keyBy(fn ($c) => $c['date']->format('Y-m-d'));
-    // project.created z beforeEach też jest 1 grudnia
-    expect($cells['2026-12-01']['count'])->toBe(2)
+    expect($cells['2026-12-01']['count'])->toBe(1)
         ->and($cells['2026-11-30']['count'])->toBe(0)
         ->and($cells['2026-12-01']['level'])->toBe(4);
 

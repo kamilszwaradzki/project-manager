@@ -20,11 +20,22 @@
                         {{ __('Projects') }}
                     </x-nav-link>
 
+                    <x-nav-link :href="route('tasks.search')" :active="request()->routeIs('tasks.search')">
+                        Zadania
+                    </x-nav-link>
+
                     <x-nav-link :href="route('activity.index')" :active="request()->routeIs('activity.index')">
                         Aktywność
                     </x-nav-link>
                 </div>
             </div>
+
+            <!-- Szybkie wyszukiwanie zadań -->
+            <form method="GET" action="{{ route('tasks.search') }}" class="hidden lg:flex items-center ms-auto me-2" role="search">
+                <input type="search" name="q" value="{{ request()->routeIs('tasks.search') ? request('q') : '' }}"
+                       placeholder="Szukaj zadań…" aria-label="Szukaj zadań"
+                       class="w-56 rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 text-sm py-1.5">
+            </form>
 
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
@@ -77,6 +88,9 @@
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('tasks.search')" :active="request()->routeIs('tasks.search')">
+                Zadania
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('activity.index')" :active="request()->routeIs('activity.index')">
                 Aktywność

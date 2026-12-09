@@ -6,6 +6,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectTransferController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TaskSearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -20,6 +21,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/tasks', [TaskSearchController::class, 'index'])->name('tasks.search');
     Route::get('/activity', [ActivityController::class, 'index'])->name('activity.index');
     Route::post('/projects/import', [ProjectTransferController::class, 'import'])->name('projects.import');
     Route::get('/projects/{project}/export', [ProjectTransferController::class, 'export'])->name('projects.export');
@@ -42,5 +44,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/tasks/{task}/details', [TaskController::class, 'details'])
         ->name('tasks.details');
+    Route::patch('/tasks/{task}', [TaskController::class, 'quickUpdate'])
+        ->name('tasks.quick-update');
 });
 require __DIR__.'/auth.php';

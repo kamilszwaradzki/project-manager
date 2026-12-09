@@ -13,3 +13,7 @@
 .sortable-dragging {
     @apply bg-indigo-100 dark:bg-indigo-900 shadow-xl rotate-2;
 }
+
+[x-cloak] {
+    display: none !important;
+}

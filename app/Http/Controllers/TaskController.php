@@ -74,7 +74,7 @@ class TaskController extends Controller
             'priority'    => 'required|in:low,medium,high,urgent',
             'status'      => 'required|in:todo,in-progress,review,done',
             'tags'        => 'nullable|string|max:255',
-            'due_date'    => 'nullable|date|after_or_equal:today',
+            'due_date'    => $this->dueDateRules($request, $task),
         ]);
 
         $validated['tags'] = Task::normalizeTags($validated['tags'] ?? null);
@@ -111,16 +111,40 @@ class TaskController extends Controller
 
     public function details(Task $task)
     {
+        return response()->json($this->detailsPayload($task));
+    }
 
-        $task->load(['comments.user']);
+    /** Szybka edycja z podglądu zadania (modal na tablicy). */
+    public function quickUpdate(Request $request, Task $task)
+    {
+        $validated = $request->validate([
+            'title'       => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'priority'    => 'required|in:low,medium,high,urgent',
+            'status'      => 'required|in:todo,in-progress,review,done',
+            'tags'        => 'nullable|string|max:255',
+            'due_date'    => $this->dueDateRules($request, $task),
+        ]);
 
-        return response()->json([
+        $validated['tags'] = Task::normalizeTags($validated['tags'] ?? null);
+
+        $task->update($validated);
+
+        return response()->json($this->detailsPayload($task->fresh()));
+    }
+
+    private function detailsPayload(Task $task): array
+    {
+        $task->loadMissing(['comments.user', 'project:id,title']);
+
+        return [
             'id'          => $task->id,
+            'project'     => ['id' => $task->project_id, 'title' => $task->project?->title],
             'title'       => $task->title,
             'description' => $task->description,
             'priority'    => $task->priority,
             'status'      => $task->status,
-            'tags'        => $task->tagsList(),
+            'tags'        => array_values($task->tagsList()),
             'due_date'    => $task->due_date?->format('Y-m-d'),
             'comments'    => $task->comments->map(function ($c) {
                 return [
@@ -130,6 +154,14 @@ class TaskController extends Controller
                     'user'       => ['name' => $c->user->name ?? 'Użytkownik'],
                 ];
             }),
-        ]);
+        ];
+    }
+
+    /** Termin nie może być w przeszłości – chyba że się nie zmienia (edycja zaległego zadania). */
+    private function dueDateRules(Request $request, ?Task $task): string
+    {
+        $unchanged = $task?->due_date && $request->input('due_date') === $task->due_date->format('Y-m-d');
+
+        return $unchanged ? 'nullable|date' : 'nullable|date|after_or_equal:today';
     }
 }
