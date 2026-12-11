@@ -5,6 +5,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectTransferController;
+use App\Http\Controllers\SessionStatusController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskSearchController;
 use Illuminate\Support\Facades\Route;
@@ -12,6 +13,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Stan sesji dla paska "sesja wygasła" – celowo poza grupą auth (gość dostaje authenticated: false).
+Route::get('/session/status', SessionStatusController::class)->name('session.status');
 
 Route::get('/dashboard', function () {
     return view('dashboard');

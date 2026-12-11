@@ -3,9 +3,12 @@ import './bootstrap';
 import Alpine from 'alpinejs';
 import Sortable from 'sortablejs';
 import tagInput, { fold } from './tag-input';
+import sessionWatch, { installFetchWatcher } from './session-watch';
 
 window.Alpine = Alpine;
 Alpine.data('tagInput', tagInput);
+Alpine.data('sessionWatch', sessionWatch);
+installFetchWatcher('/session/status');
 
 Alpine.start();
 
